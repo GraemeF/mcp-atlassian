@@ -3409,6 +3409,7 @@ _HEADER_PAT_NOT_COPIED: dict[str, str] = {
     "attachment_download_use_v1": (
         "endpoint choice for the operator's instance, not a request bound"
     ),
+    "site_url": "defaults to url, which the request header names",
 }
 # A non-default value for each operator policy field.
 _POLICY_VALUES: dict[str, object] = {
