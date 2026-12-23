@@ -450,6 +450,17 @@ def test_move_issues_to_board(sprints_mixin):
     )
 
 
+def test_board_moves_keep_the_board_id_to_one_path_segment(sprints_mixin):
+    """A board ID can't steer the request to another endpoint."""
+    sprints_mixin.move_issues_to_board("1/x?y#z", ["PROJ-1"])
+    sprints_mixin.move_issues_to_backlog(["PROJ-1"], board_id="1/x?y#z")
+
+    assert [call.args[0] for call in sprints_mixin.jira.post.call_args_list] == [
+        "rest/agile/1.0/board/1%2Fx%3Fy%23z/issue",
+        "rest/agile/1.0/backlog/1%2Fx%3Fy%23z/issue",
+    ]
+
+
 def test_move_issues_to_board_http_error(sprints_mixin):
     """Test move_issues_to_board propagates HTTPError."""
     sprints_mixin.jira.post.side_effect = requests.HTTPError(

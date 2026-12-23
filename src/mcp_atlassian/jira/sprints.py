@@ -3,6 +3,7 @@
 import datetime
 import logging
 from typing import Any
+from urllib.parse import quote
 
 import requests
 
@@ -166,7 +167,7 @@ class SprintsMixin(JiraClient):
             requests.HTTPError: If the API call fails.
         """
         endpoint = (
-            f"rest/agile/1.0/backlog/{board_id}/issue"
+            f"rest/agile/1.0/backlog/{quote(board_id, safe='')}/issue"
             if board_id
             else "rest/agile/1.0/backlog/issue"
         )
@@ -187,7 +188,7 @@ class SprintsMixin(JiraClient):
             requests.HTTPError: If the API call fails.
         """
         self.jira.post(
-            f"rest/agile/1.0/board/{board_id}/issue",
+            f"rest/agile/1.0/board/{quote(board_id, safe='')}/issue",
             data={"issues": issue_keys},
         )
         return True
