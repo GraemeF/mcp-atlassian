@@ -1,0 +1,18 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "forkProcessing": "enabled",
+  "dependencyDashboard": {
+    "enabled": false
+  },
+  "minimumReleaseAge": "3 days",
+  "lockFileMaintenance": {
+    "description": "uv.toml sets the release age for a refresh. Renovate cannot check it, so a release age here would leave its status check pending for good.",
+    "enabled": true,
+    "minimumReleaseAge": null
+  }
+}
