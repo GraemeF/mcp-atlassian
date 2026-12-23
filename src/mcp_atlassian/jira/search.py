@@ -191,11 +191,11 @@ class SearchMixin(JiraClient, IssueOperationsProto):
 
                 search_result = JiraSearchResult.from_api_response(
                     response_dict,
-                    base_url=self.config.site_url,
+                    base_url=self.config.url,
                     requested_fields=fields_param,
                 )
 
-                return search_result
+                return self._link_to_site(search_result)
             else:
                 limit = min(limit, 50)
                 response = self.jira.jql(
@@ -208,19 +208,25 @@ class SearchMixin(JiraClient, IssueOperationsProto):
 
                 # Convert the response to a search result model
                 search_result = JiraSearchResult.from_api_response(
-                    response,
-                    base_url=self.config.site_url,
-                    requested_fields=fields_param,
+                    response, base_url=self.config.url, requested_fields=fields_param
                 )
 
                 # Return the full search result object
-                return search_result
+                return self._link_to_site(search_result)
 
         except HTTPError:
             raise  # let decorator handle auth errors
         except Exception as e:
             logger.error(f"Error searching issues with JQL '{jql}': {str(e)}")
             raise Exception(f"Error searching issues: {str(e)}") from e
+
+    def _link_to_site(self, search_result: JiraSearchResult) -> JiraSearchResult:
+        """Point each issue's browse link at the site, not the API's address."""
+        for issue in search_result.issues:
+            if issue.browse_url:
+                site_url = self.config.site_url.rstrip("/")
+                issue.browse_url = f"{site_url}/browse/{issue.key}"
+        return search_result
 
     def get_board_issues(
         self,
@@ -277,9 +283,9 @@ class SearchMixin(JiraClient, IssueOperationsProto):
 
             # Convert the response to a search result model
             search_result = JiraSearchResult.from_api_response(
-                response, base_url=self.config.site_url, requested_fields=fields_param
+                response, base_url=self.config.url, requested_fields=fields_param
             )
-            return search_result
+            return self._link_to_site(search_result)
         except requests.HTTPError as e:
             logger.error(
                 f"Error searching issues for board with JQL '{board_id}': {str(e.response.content)}"

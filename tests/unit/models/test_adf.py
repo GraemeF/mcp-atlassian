@@ -601,6 +601,25 @@ class TestMarkdownToAdf:
         para = result["content"][0]
         assert [n["type"] for n in para["content"]] == ["text", "inlineCard", "text"]
 
+    def test_adjoining_jira_urls_each_produce_an_inline_card(self):
+        """URLs with no space between them become one card each."""
+        first = "https://example.atlassian.net/browse/PROJ-1"
+        second = "https://example.atlassian.net/browse/PROJ-2"
+        result = markdown_to_adf(f"{first},{second}")
+        assert result["content"][0]["content"] == [
+            {"type": "inlineCard", "attrs": {"url": first}},
+            {"type": "text", "text": ","},
+            {"type": "inlineCard", "attrs": {"url": second}},
+        ]
+
+    def test_bold_jira_url_keeps_its_formatting(self):
+        """A card can't be bold, so a bold URL stays bold text."""
+        url = "https://example.atlassian.net/browse/PROJ-1"
+        result = markdown_to_adf(f"**{url}**")
+        assert result["content"][0]["content"] == [
+            {"type": "text", "text": url, "marks": [{"type": "strong"}]}
+        ]
+
     def test_markdown_link_does_not_produce_inline_card(self):
         """[text](url) with a browse URL stays a plain hyperlink, not a card."""
         result = markdown_to_adf(

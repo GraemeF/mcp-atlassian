@@ -1,5 +1,6 @@
 """Configuration module for Jira API interactions."""
 
+import dataclasses
 import logging
 import os
 import re
@@ -151,8 +152,14 @@ class SLAConfig:
         )
 
 
+class _SiteAddress:
+    """Types the attribute JiraConfig sets, as mypy hides an init-only argument."""
+
+    site_url: str
+
+
 @dataclass
-class JiraConfig:
+class JiraConfig(_SiteAddress):
     """Jira API configuration.
 
     Handles authentication for Jira Cloud and Server/Data Center:
@@ -186,16 +193,12 @@ class JiraConfig:
     client_key_password: str | None = None  # Password for encrypted private key
     sla_config: SLAConfig | None = None  # Optional SLA configuration
     timeout: int = 75  # Connection timeout in seconds
+    site_url: dataclasses.InitVar[str] = ""  # Site address for links; defaults to url
     internal_only_projects: frozenset[str] = field(
         default_factory=frozenset
     )  # Project keys where jira_add_comment/jira_edit_comment enforce
     # internal-only (non-customer-visible) comments. See
     # JIRA_INTERNAL_ONLY_PROJECTS. Empty by default (guard disabled).
-    site_url: str = ""  # Site address for links to issues; defaults to url
-
-    def __post_init__(self) -> None:
-        if not self.site_url:
-            self.site_url = self.url
 
     @property
     def is_cloud(self) -> bool:
@@ -225,6 +228,9 @@ class JiraConfig:
 
         # For other auth types, check the URL
         return is_atlassian_cloud_url(self.url) if self.url else False
+
+    def __post_init__(self, site_url: str) -> None:
+        self.site_url = site_url or self.url
 
     @property
     def verify_ssl(self) -> bool:
@@ -366,6 +372,7 @@ class JiraConfig:
 
         return cls(
             url=url or "",
+            site_url=os.getenv("JIRA_SITE_URL", ""),
             auth_type=auth_type,
             username=username,
             api_token=api_token,
@@ -387,7 +394,6 @@ class JiraConfig:
             client_key_password=client_key_password,
             timeout=timeout,
             internal_only_projects=internal_only_projects,
-            site_url=os.getenv("JIRA_SITE_URL", ""),
         )
 
     def is_auth_configured(self) -> bool:
