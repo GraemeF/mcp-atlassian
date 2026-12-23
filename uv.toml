@@ -1,0 +1,2 @@
+# Kept out of pyproject.toml so that upstream's changes there merge cleanly.
+exclude-newer = "3 days"
